@@ -66,7 +66,7 @@ class Post(BaseModel):
     pub_date = models.DateTimeField(
         auto_now_add=False,
         verbose_name='Дата и время публикации',
-        help_text=('Если установить дату и время в будущем — можно делать '
+        help_text=('Можно делать '
                    'отложенные публикации.')
     )
     author = models.ForeignKey(
@@ -78,7 +78,7 @@ class Post(BaseModel):
     location = models.ForeignKey(
         Location,
         null=True,
-        blank=True,  # Поле необязательное
+        blank=True,
         on_delete=models.SET_NULL,
         related_name='posts',
         verbose_name='Местоположение'
@@ -86,10 +86,16 @@ class Post(BaseModel):
     category = models.ForeignKey(
         Category,
         null=True,
-        blank=False,  # Поле обязательное, т.е. по умолчанию
+        blank=False,
         on_delete=models.SET_NULL,
         related_name='posts',
         verbose_name='Категория'
+    )
+    image = models.ImageField(
+        upload_to='posts/',
+        blank=True,
+        null=True,
+        verbose_name='Изображение'
     )
     objects = models.Manager()
     pub_posts = PostManager()
@@ -101,3 +107,24 @@ class Post(BaseModel):
 
     def __str__(self):
         return self.title
+
+
+class Comment(models.Model):
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='comments'
+    )
+    text = models.TextField(verbose_name='Текст комментария')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('created_at',)
+
+    def __str__(self):
+        return self.text[:20]
